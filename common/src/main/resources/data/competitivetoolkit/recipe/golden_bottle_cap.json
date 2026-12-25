@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "competitivetoolkit:hp_bottle_cap"
+    },
+    {
+      "item": "competitivetoolkit:attack_bottle_cap"
+    },
+    {
+      "item": "competitivetoolkit:defense_bottle_cap"
+    },
+    {
+      "item": "competitivetoolkit:special_attack_bottle_cap"
+    },
+    {
+      "item": "competitivetoolkit:special_defense_bottle_cap"
+    },
+    {
+      "item": "competitivetoolkit:speed_bottle_cap"
+    },
+    {
+      "item": "minecraft:gold_block"
+    },
+    {
+      "item": "minecraft:nether_star"
+    }
+  ],
+  "result": {
+    "id": "competitivetoolkit:golden_bottle_cap",
+    "count": 1
+  }
+}

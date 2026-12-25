@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "Competitive team-building and training utilities for Cobblemon.",
+  "authors": ["Antan"],
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["antan.competitivetoolkit.fabric.CompetitiveToolkitFabric"],
+    "client": ["antan.competitivetoolkit.fabric.client.CompetitiveToolkitFabricClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "fabric-language-kotlin": "*",
+    "architectury": ">=13.0.8",
+    "cobblemon": ">=1.8.4"
+  }
+}

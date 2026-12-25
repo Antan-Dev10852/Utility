@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "minecraft:diamond_block"
+    },
+    {
+      "item": "competitivetoolkit:ability_selector"
+    },
+    {
+      "item": "competitivetoolkit:ability_selector"
+    },
+    {
+      "item": "competitivetoolkit:ability_selector"
+    },
+    {
+      "item": "competitivetoolkit:ability_selector"
+    }
+  ],
+  "result": {
+    "id": "competitivetoolkit:master_ability_selector",
+    "count": 1
+  }
+}

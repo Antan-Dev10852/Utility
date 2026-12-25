@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "minecraft:diamond_block"
+    },
+    {
+      "item": "competitivetoolkit:nature_selector"
+    },
+    {
+      "item": "competitivetoolkit:nature_selector"
+    },
+    {
+      "item": "competitivetoolkit:nature_selector"
+    },
+    {
+      "item": "competitivetoolkit:nature_selector"
+    }
+  ],
+  "result": {
+    "id": "competitivetoolkit:master_nature_selector",
+    "count": 1
+  }
+}

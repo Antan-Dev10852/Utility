@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "competitivetoolkit:item/special_attack_bottle_cap"
+  }
+}

@@ -27,6 +27,11 @@ public final class ImportScreen extends ToolkitScreen {
         super(party, null, Component.translatable("screen.competitivetoolkit.import_title"));
     }
 
+    ImportScreen(PartyView party, String initial) {
+        this(party);
+        text = initial;
+    }
+
     @Override
     protected void init() {
         super.init();

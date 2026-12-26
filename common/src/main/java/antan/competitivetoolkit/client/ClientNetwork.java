@@ -1,6 +1,8 @@
 package antan.competitivetoolkit.client;
 
 import antan.competitivetoolkit.client.screen.BuilderScreen;
+import antan.competitivetoolkit.client.screen.BuildsScreen;
+import antan.competitivetoolkit.network.BuildsPayload;
 import antan.competitivetoolkit.client.screen.ImportScreen;
 import antan.competitivetoolkit.network.ImportResultPayload;
 import antan.competitivetoolkit.client.screen.MoveScreen;
@@ -58,6 +60,12 @@ public final class ClientNetwork {
         NetworkManager.registerReceiver(NetworkManager.Side.S2C, PcPayload.TYPE, PcPayload.CODEC,
                 (payload, context) -> context.queue(() -> {
                     if (Minecraft.getInstance().screen instanceof PcScreen screen) {
+                        screen.accept(payload);
+                    }
+                }));
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, BuildsPayload.TYPE, BuildsPayload.CODEC,
+                (payload, context) -> context.queue(() -> {
+                    if (Minecraft.getInstance().screen instanceof BuildsScreen screen) {
                         screen.accept(payload);
                     }
                 }));

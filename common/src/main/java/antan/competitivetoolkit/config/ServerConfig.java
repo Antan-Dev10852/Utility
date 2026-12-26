@@ -31,6 +31,11 @@ public final class ServerConfig implements ValidatedConfig {
     private int evTotalLimit = MAX_EV_TOTAL;
     private int modificationCooldownSeconds = 0;
     private int ownershipBypassPermissionLevel = 2;
+    private List<Integer> importLevels = new ArrayList<>(List.of(50, 100));
+    private int historySize = 20;
+    private int savedBuildLimit = 30;
+    private boolean playerUndo = true;
+    private List<String> ballBlacklist = new ArrayList<>(List.of("cobblemon:cherish_ball"));
 
     @Override
     public void validate() {
@@ -64,13 +69,21 @@ public final class ServerConfig implements ValidatedConfig {
         evTotalLimit = Math.clamp(evTotalLimit, 0, MAX_EV_TOTAL);
         modificationCooldownSeconds = Math.clamp(modificationCooldownSeconds, 0, 86400);
         ownershipBypassPermissionLevel = Math.clamp(ownershipBypassPermissionLevel, 0, 4);
+        importLevels = importLevels == null ? new ArrayList<>() : new ArrayList<>(importLevels.stream()
+                .filter(level -> level != null && level >= 1 && level <= 100)
+                .distinct()
+                .toList());
+        historySize = Math.clamp(historySize, 0, 100);
+        savedBuildLimit = Math.clamp(savedBuildLimit, 0, 200);
+        ballBlacklist = Ruleset.normalize(ballBlacklist);
     }
 
     private static int defaultCost(ChangeType type) {
         return switch (type) {
-            case IVS, ABILITY, TERA -> 5;
+            case IVS, ABILITY, TERA, LEVEL -> 5;
             case EVS, NATURE -> 3;
-            case MOVES -> 1;
+            case MOVES, FRIENDSHIP, BALL -> 1;
+            case DYNAMAX, GENDER -> 5;
         };
     }
 
@@ -140,6 +153,26 @@ public final class ServerConfig implements ValidatedConfig {
 
     public int modificationCooldownSeconds() {
         return modificationCooldownSeconds;
+    }
+
+    public List<Integer> importLevels() {
+        return importLevels;
+    }
+
+    public int historySize() {
+        return historySize;
+    }
+
+    public List<String> ballBlacklist() {
+        return ballBlacklist;
+    }
+
+    public int savedBuildLimit() {
+        return savedBuildLimit;
+    }
+
+    public boolean playerUndo() {
+        return playerUndo;
     }
 
     public int ownershipBypassPermissionLevel() {

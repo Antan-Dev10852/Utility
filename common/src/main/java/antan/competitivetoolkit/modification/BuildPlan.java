@@ -6,19 +6,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 public record BuildPlan(List<Integer> ivs, List<Integer> evs, String nature, String ability, String tera,
-                        List<SlotMove> moves) {
+                        List<SlotMove> moves, int level, Extras extras) {
     private static final int MAX_TEXT = 128;
 
     public record SlotMove(int slot, String move) {
     }
 
     public static BuildPlan empty() {
-        return new BuildPlan(List.of(), List.of(), "", "", "", List.of());
+        return new BuildPlan(List.of(), List.of(), "", "", "", List.of(), 0, Extras.none());
     }
 
     public boolean isEmpty() {
         return ivs.isEmpty() && evs.isEmpty() && nature.isEmpty() && ability.isEmpty() && tera.isEmpty()
-                && moves.isEmpty();
+                && moves.isEmpty() && level == 0 && extras.isEmpty();
     }
 
     public void write(FriendlyByteBuf buffer) {
@@ -32,6 +32,8 @@ public record BuildPlan(List<Integer> ivs, List<Integer> evs, String nature, Str
             buffer.writeVarInt(move.slot());
             buffer.writeUtf(move.move(), MAX_TEXT);
         }
+        buffer.writeVarInt(level);
+        extras.write(buffer);
     }
 
     public static BuildPlan read(FriendlyByteBuf buffer) {
@@ -45,7 +47,7 @@ public record BuildPlan(List<Integer> ivs, List<Integer> evs, String nature, Str
         for (int index = 0; index < count; index++) {
             moves.add(new SlotMove(buffer.readVarInt(), buffer.readUtf(MAX_TEXT)));
         }
-        return new BuildPlan(ivs, evs, nature, ability, tera, List.copyOf(moves));
+        return new BuildPlan(ivs, evs, nature, ability, tera, List.copyOf(moves), buffer.readVarInt(), Extras.read(buffer));
     }
 
     private static void writeNumbers(FriendlyByteBuf buffer, List<Integer> numbers) {

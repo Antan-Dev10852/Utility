@@ -2,6 +2,7 @@ package antan.competitivetoolkit.network;
 
 import antan.competitivetoolkit.config.ConfigFiles;
 import antan.competitivetoolkit.config.ServerConfig;
+import antan.competitivetoolkit.selection.BuildLibraryService;
 import antan.competitivetoolkit.selection.BuilderService;
 import antan.competitivetoolkit.selection.MoveListService;
 import antan.competitivetoolkit.selection.PasteExportService;
@@ -30,6 +31,7 @@ public final class ToolkitNetwork {
         serverbound(ImportRequestPayload.TYPE, ImportRequestPayload.CODEC, PasteImportService::handle);
         serverbound(ExportRequestPayload.TYPE, ExportRequestPayload.CODEC, PasteExportService::handle);
         serverbound(PcRequestPayload.TYPE, PcRequestPayload.CODEC, SelectionService::browse);
+        serverbound(BuildsRequestPayload.TYPE, BuildsRequestPayload.CODEC, BuildLibraryService::handle);
         serverbound(SessionClosePayload.TYPE, SessionClosePayload.CODEC,
                 (player, payload) -> ToolkitSessions.end(player));
         if (Platform.getEnvironment() == Env.SERVER) {
@@ -41,6 +43,7 @@ public final class ToolkitNetwork {
             NetworkManager.registerS2CPayloadType(ServerConfigPayload.TYPE, ServerConfigPayload.CODEC);
             NetworkManager.registerS2CPayloadType(PcPayload.TYPE, PcPayload.CODEC);
             NetworkManager.registerS2CPayloadType(ExportPayload.TYPE, ExportPayload.CODEC);
+            NetworkManager.registerS2CPayloadType(BuildsPayload.TYPE, BuildsPayload.CODEC);
         }
     }
 

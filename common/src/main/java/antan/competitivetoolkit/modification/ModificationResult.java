@@ -21,7 +21,9 @@ public enum ModificationResult {
     NOT_ENOUGH_XP,
     SPECIES_BLACKLISTED,
     TAB_DISABLED,
-    LEVEL_TOO_LOW;
+    LEVEL_TOO_LOW,
+    LEVEL_NOT_ALLOWED,
+    NO_PERMISSION;
 
     public boolean isSuccess() {
         return this == SUCCESS;

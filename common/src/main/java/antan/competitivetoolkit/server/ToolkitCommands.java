@@ -4,6 +4,7 @@ import antan.competitivetoolkit.config.Ruleset;
 import antan.competitivetoolkit.config.ServerConfig;
 import antan.competitivetoolkit.config.ServerConfigManager;
 import antan.competitivetoolkit.item.ToolkitItem;
+import antan.competitivetoolkit.permission.Permissions;
 import antan.competitivetoolkit.selection.RulesetAnalyzer;
 import antan.competitivetoolkit.selection.SelectionService;
 import com.cobblemon.mod.common.Cobblemon;
@@ -33,13 +34,16 @@ public final class ToolkitCommands {
         CommandRegistrationEvent.EVENT.register((dispatcher, registry, selection) -> dispatcher.register(
                 Commands.literal("competitivetoolkit")
                         .then(Commands.literal("reload")
-                                .requires(source -> source.hasPermission(RELOAD_LEVEL))
+                                .requires(source -> Permissions.has(source, "admin.reload",
+                                        source.hasPermission(RELOAD_LEVEL)))
                                 .executes(ToolkitCommands::reload))
                         .then(Commands.literal("edit")
-                                .requires(source -> source.hasPermission(
-                                        ServerConfigManager.get().ownershipBypassPermissionLevel()))
+                                .requires(source -> Permissions.has(source, "admin.edit", source.hasPermission(
+                                        ServerConfigManager.get().ownershipBypassPermissionLevel())))
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(ToolkitCommands::edit)))
+                        .then(HistoryCommands.history())
+                        .then(HistoryCommands.undo())
                         .then(Commands.literal("check")
                                 .then(Commands.argument("ruleset", StringArgumentType.string())
                                         .suggests((context, builder) -> SharedSuggestionProvider.suggest(
@@ -47,8 +51,8 @@ public final class ToolkitCommands {
                                                         .map(StringArgumentType::escapeIfRequired), builder))
                                         .executes(context -> check(context, context.getSource().getPlayerOrException()))
                                         .then(Commands.argument("player", EntityArgument.player())
-                                                .requires(source -> source.hasPermission(
-                                                        ServerConfigManager.get().ownershipBypassPermissionLevel()))
+                                                .requires(source -> Permissions.has(source, "admin.check", source.hasPermission(
+                                                        ServerConfigManager.get().ownershipBypassPermissionLevel())))
                                                 .executes(context -> check(context,
                                                         EntityArgument.getPlayer(context, "player"))))))));
     }

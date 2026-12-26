@@ -6,6 +6,8 @@ import antan.competitivetoolkit.config.ConfigFiles;
 import antan.competitivetoolkit.config.ServerConfig;
 import dev.architectury.platform.Platform;
 
+import java.nio.file.Path;
+
 public final class ClientConfigState {
     private static ClientConfig client = new ClientConfig();
     private static ServerConfig serverRules = defaultRules();
@@ -15,9 +17,17 @@ public final class ClientConfigState {
 
     public static void load() {
         client = ConfigFiles.load(
-                Platform.getConfigFolder().resolve(CompetitiveToolkit.MOD_ID + "-client.json"),
+                clientFile(),
                 ClientConfig.class,
                 ClientConfig::new);
+    }
+
+    public static void save() {
+        ConfigFiles.save(clientFile(), client);
+    }
+
+    private static Path clientFile() {
+        return Platform.getConfigFolder().resolve(CompetitiveToolkit.MOD_ID + "-client.json");
     }
 
     public static ClientConfig client() {

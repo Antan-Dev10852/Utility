@@ -19,6 +19,7 @@ import antan.competitivetoolkit.network.ChangeResultPayload;
 import antan.competitivetoolkit.network.OpenSelectionPayload;
 import antan.competitivetoolkit.network.PcPayload;
 import antan.competitivetoolkit.network.PcRequestPayload;
+import antan.competitivetoolkit.permission.Permissions;
 import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.api.abilities.PotentialAbility;
 import com.cobblemon.mod.common.api.pokemon.Natures;
@@ -48,6 +49,10 @@ public final class SelectionService {
         ServerConfig config = ServerConfigManager.get();
         if (!config.isEnabled(item)) {
             actor.displayClientMessage(ModificationResult.ITEM_DISABLED.message(), true);
+            return;
+        }
+        if (!Permissions.has(actor, "use." + item.path(), true)) {
+            actor.displayClientMessage(ModificationResult.NO_PERMISSION.message(), true);
             return;
         }
         List<PokemonEntry> entries = new ArrayList<>();
@@ -100,6 +105,7 @@ public final class SelectionService {
         ResourceLocation id = ResourceLocation.tryParse(request.choice());
         PokemonModification change = switch (kind.get()) {
             case HYPER_TRAINING -> HyperTraining.forItem(item.toolkitId()).orElse(null);
+            case ZERO_TRAINING -> HyperTraining.zero(StatChoice.parse(request.choice())).orElse(null);
             case EV_RESET -> EvDistribution.cleared();
             case NATURE -> id == null ? null : new NatureChange(id);
             case ABILITY -> new AbilityChange(request.choice());

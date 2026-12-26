@@ -36,6 +36,13 @@ public final class PasteExportService {
         });
     }
 
+    static String build(Pokemon pokemon) {
+        return set(pokemon).lines()
+                .filter(line -> !line.startsWith("Level:"))
+                .map(line -> line.contains(" @ ") ? line.substring(0, line.indexOf(" @ ")) : line)
+                .collect(Collectors.joining("\n"));
+    }
+
     private static String set(Pokemon pokemon) {
         StringBuilder text = new StringBuilder(pokemon.getSpecies().getName());
         String form = pokemon.getForm().getName();

@@ -59,6 +59,9 @@ public record BuildModification(BuildPlan plan) implements PokemonModification {
 
     public List<PokemonModification> parts() {
         List<PokemonModification> parts = new ArrayList<>();
+        if (plan.level() > 0) {
+            parts.add(new LevelChange(plan.level()));
+        }
         if (!plan.ivs().isEmpty()) {
             parts.add(new IvDistribution(plan.ivs()));
         }
@@ -75,6 +78,22 @@ public record BuildModification(BuildPlan plan) implements PokemonModification {
         ResourceLocation tera = plan.tera().isEmpty() ? null : ResourceLocation.tryParse(plan.tera());
         if (tera != null) {
             parts.add(new TeraChange(tera));
+        }
+        Extras extras = plan.extras();
+        if (extras.dynamaxLevel() >= 0) {
+            parts.add(new DynamaxLevelChange(extras.dynamaxLevel()));
+        }
+        if (extras.gigantamax() >= 0) {
+            parts.add(new GigantamaxChange(extras.gigantamax() == 1));
+        }
+        if (extras.friendship() >= 0) {
+            parts.add(new FriendshipChange(extras.friendship()));
+        }
+        if (!extras.gender().isEmpty()) {
+            parts.add(new GenderChange(extras.gender()));
+        }
+        if (!extras.ball().isEmpty()) {
+            parts.add(new BallChange(extras.ball()));
         }
         plan.moves().forEach(move -> parts.add(new MoveReplacement(move.slot(), move.move())));
         return parts;

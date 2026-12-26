@@ -10,7 +10,7 @@ import java.util.UUID;
 public record BuilderDetails(UUID pokemonId, String form, String originalTrainer, ItemStack heldItem,
                              List<Integer> baseStats, boolean singleHp, List<BuilderMove> moves,
                              List<RulesetReport> reports, List<String> currentMoves, int remaining,
-                             boolean claimed) {
+                             boolean claimed, ExtraDetails extras) {
     public void write(RegistryFriendlyByteBuf buffer) {
         buffer.writeUUID(pokemonId);
         buffer.writeUtf(form);
@@ -23,6 +23,7 @@ public record BuilderDetails(UUID pokemonId, String form, String originalTrainer
         Buffers.writeList(buffer, currentMoves, (target, move) -> target.writeUtf(move));
         buffer.writeVarInt(remaining);
         buffer.writeBoolean(claimed);
+        extras.write(buffer);
     }
 
     public static BuilderDetails read(RegistryFriendlyByteBuf buffer) {
@@ -34,6 +35,7 @@ public record BuilderDetails(UUID pokemonId, String form, String originalTrainer
                 Buffers.readList(buffer, source -> RulesetReport.read(source)),
                 Buffers.readList(buffer, source -> source.readUtf()),
                 buffer.readVarInt(),
-                buffer.readBoolean());
+                buffer.readBoolean(),
+                ExtraDetails.read(buffer));
     }
 }

@@ -1,10 +1,13 @@
 package antan.competitivetoolkit.selection;
 
+import antan.competitivetoolkit.compat.MegaShowdownCompat;
 import antan.competitivetoolkit.config.ServerConfig;
 import antan.competitivetoolkit.config.ServerConfigManager;
 import antan.competitivetoolkit.item.ToolkitItem;
 import antan.competitivetoolkit.modification.BuildModification;
 import antan.competitivetoolkit.modification.BuilderCharges;
+import antan.competitivetoolkit.modification.CosmeticOptions;
+import antan.competitivetoolkit.modification.Extras;
 import antan.competitivetoolkit.modification.ModificationResult;
 import antan.competitivetoolkit.modification.ModificationService;
 import antan.competitivetoolkit.modification.PokemonLookup;
@@ -74,7 +77,15 @@ public final class BuilderService {
                 Stats6.ALL.stream().map(stat -> pokemon.getForm().getBaseStats().getOrDefault(stat, 1)).toList(),
                 pokemon.getSpecies().getResourceIdentifier().toString().equals("cobblemon:shedinja"),
                 moves(pokemon), RulesetAnalyzer.analyze(pokemon, party, config),
-                pokemon.getMoveSet().getMoves().stream().map(Move::getName).toList(), remaining, claimed);
+                pokemon.getMoveSet().getMoves().stream().map(Move::getName).toList(), remaining, claimed, extras(pokemon, config));
+    }
+
+    private static ExtraDetails extras(Pokemon pokemon, ServerConfig config) {
+        Extras current = new Extras(pokemon.getDmaxLevel(), pokemon.getGmaxFactor() ? 1 : 0, pokemon.getFriendship(),
+                CosmeticOptions.id(pokemon.getGender()), pokemon.getCaughtBall().getName().toString());
+        return new ExtraDetails(current, MegaShowdownCompat.maxDynamaxLevel(), MegaShowdownCompat.canDynamax(pokemon),
+                MegaShowdownCompat.canGigantamax(pokemon), CosmeticOptions.genders(pokemon),
+                List.copyOf(CosmeticOptions.balls(config).keySet()));
     }
 
     private static List<BuilderMove> moves(Pokemon pokemon) {

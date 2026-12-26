@@ -58,7 +58,7 @@ public final class ConfigFiles {
         return config;
     }
 
-    private static void save(Path path, ValidatedConfig config) {
+    public static void save(Path path, ValidatedConfig config) {
         try {
             Files.createDirectories(path.getParent());
             Files.writeString(path, GSON.toJson(config), StandardCharsets.UTF_8);

@@ -13,6 +13,7 @@ public enum ToolkitItemId {
     GOLDEN_BOTTLE_CAP("golden_bottle_cap"),
     ATTACK_ZERO_CAP("attack_zero_cap"),
     SPEED_ZERO_CAP("speed_zero_cap"),
+    SILVER_BOTTLE_CAP("silver_bottle_cap"),
     RESET_BAG("reset_bag"),
     NATURE_SELECTOR("nature_selector"),
     MASTER_NATURE_SELECTOR("master_nature_selector"),

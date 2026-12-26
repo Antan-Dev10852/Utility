@@ -28,6 +28,7 @@ public final class ChangeScreen extends ToolkitScreen {
     private final List<Button> rows = new ArrayList<>();
     private Choice selected;
     private String teraChoice = "";
+    private int zeroStat = -1;
     private int page;
     private Button previous;
     private Button next;
@@ -62,6 +63,16 @@ public final class ChangeScreen extends ToolkitScreen {
                 addRenderableWidget(new TypeButton(left + 6 + index % TERA_COLUMNS * 72,
                         top + 42 + index / TERA_COLUMNS * 22, 70, 20, type, type.equals(teraChoice), button -> {
                     teraChoice = type;
+                    rebuildWidgets();
+                }));
+            }
+        }
+        if (kind == ChangeKind.ZERO_TRAINING) {
+            for (int index = 0; index < StatNames.KEYS.size(); index++) {
+                int stat = index;
+                addRenderableWidget(new ToolkitButton(left + 10, top + 32 + index * 22, 126, 20, StatNames.of(index),
+                        index == zeroStat, button -> {
+                    zeroStat = stat;
                     rebuildWidgets();
                 }));
             }
@@ -110,6 +121,7 @@ public final class ChangeScreen extends ToolkitScreen {
         switch (kind) {
             case HYPER_TRAINING -> renderTraining(graphics);
             case EV_RESET -> renderReset(graphics);
+            case ZERO_TRAINING -> renderZero(graphics);
             case NATURE, ABILITY -> renderChoice(graphics);
             case TERA -> label(graphics, Component.translatable("screen.competitivetoolkit.current_tera",
                     Types.name(Types.path(entry.teraId()))), 6, 24, 288, 0x9A9AAA);
@@ -140,6 +152,16 @@ public final class ChangeScreen extends ToolkitScreen {
         if (entry.level() < minimum) {
             label(graphics, Component.translatable("screen.competitivetoolkit.needs_level", minimum), 20, 140, 260,
                     0xFF8080);
+        }
+    }
+
+    private void renderZero(GuiGraphics graphics) {
+        for (int index = 0; index < StatNames.KEYS.size(); index++) {
+            int before = entry.ivs().get(index);
+            Component line = index == zeroStat && before != 0
+                    ? Component.translatable("screen.competitivetoolkit.iv_change", StatNames.of(index), before, 0)
+                    : Component.translatable("screen.competitivetoolkit.iv", StatNames.of(index), before);
+            label(graphics, line, 146, 32 + index * 22, 144, index == zeroStat ? 0x80FF90 : 0xC8C8D0);
         }
     }
 
@@ -192,6 +214,8 @@ public final class ChangeScreen extends ToolkitScreen {
     private boolean canConfirm() {
         return switch (kind) {
             case HYPER_TRAINING -> entry.level() >= minimumLevel();
+            case ZERO_TRAINING -> zeroStat >= 0 && entry.level() >= minimumLevel()
+                    && entry.ivs().get(zeroStat) > 0;
             case EV_RESET -> entry.evs().stream().anyMatch(value -> value > 0);
             case NATURE -> selected != null && !selected.id().equals(entry.natureId());
             case ABILITY -> selected != null && !selected.id().equals(entry.abilityId());
@@ -202,6 +226,7 @@ public final class ChangeScreen extends ToolkitScreen {
 
     private void confirm() {
         String choice = kind == ChangeKind.TERA ? Types.teraId(teraChoice)
+                : kind == ChangeKind.ZERO_TRAINING ? String.valueOf(zeroStat)
                 : selected == null ? "" : selected.id();
         NetworkManager.sendToServer(new ChangeRequestPayload(data.hand(), entry.id(), choice));
         onClose();

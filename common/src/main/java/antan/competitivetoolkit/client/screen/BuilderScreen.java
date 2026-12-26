@@ -4,6 +4,7 @@ import antan.competitivetoolkit.CompetitiveToolkit;
 import antan.competitivetoolkit.client.ClientConfigState;
 import antan.competitivetoolkit.client.ModelPreview;
 import antan.competitivetoolkit.client.StatMath;
+import antan.competitivetoolkit.config.ClientConfig;
 import antan.competitivetoolkit.config.ServerConfig;
 import antan.competitivetoolkit.modification.BuildPlan;
 import antan.competitivetoolkit.modification.ChangeType;
@@ -26,6 +27,7 @@ import net.minecraft.network.chat.MutableComponent;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -40,6 +42,7 @@ public final class BuilderScreen extends ToolkitScreen {
         NATURE(ChangeType.NATURE),
         ABILITY(ChangeType.ABILITY),
         TERA(ChangeType.TERA),
+        EXTRA(null),
         RULES(null);
 
         private final ChangeType type;
@@ -57,10 +60,11 @@ public final class BuilderScreen extends ToolkitScreen {
 
     private static final int MOVE_ROWS = 5;
     private static final int NATURE_ROWS = 4;
+    private static final int COMPACT_MOVE_ROWS = 7;
     private static final int MOVE_SLOTS = 4;
     private static final int RULE_ROWS = 10;
     private static final int PERFECT_IV = 31;
-    private static final int TAB_STEP = 36;
+    private static final int TAB_STEP = 32;
     private static final List<String> STAT_SPRITES =
             List.of("neutral", "attack", "defense", "special_attack", "special_defense", "speed");
     private static final int[] STAT_COLORS =
@@ -102,6 +106,7 @@ public final class BuilderScreen extends ToolkitScreen {
     private Button next;
     private Button apply;
     private Button undo;
+    private final ExtrasTab extras = new ExtrasTab();
     private Component status;
     private int statusColor;
 
@@ -115,6 +120,7 @@ public final class BuilderScreen extends ToolkitScreen {
             return;
         }
         details = received;
+        extras.load(received.extras());
         entry = payload.entry();
         party.update(entry);
         if (discard) {
@@ -139,6 +145,7 @@ public final class BuilderScreen extends ToolkitScreen {
         nature = "";
         ability = "";
         tera = "";
+        extras.reset();
     }
 
     private BuildPlan plan() {
@@ -153,7 +160,8 @@ public final class BuilderScreen extends ToolkitScreen {
                 tera.equals(entry.teraId()) ? "" : tera,
                 moveChanges.entrySet().stream()
                         .map(change -> new BuildPlan.SlotMove(change.getKey(), change.getValue()))
-                        .toList());
+                        .toList(),
+                0, extras.pending());
     }
 
     private int cost(BuildPlan plan) {
@@ -165,7 +173,7 @@ public final class BuilderScreen extends ToolkitScreen {
         cost += plan.ability().isEmpty() ? 0 : rules.builderCost(ChangeType.ABILITY);
         cost += plan.tera().isEmpty() ? 0 : rules.builderCost(ChangeType.TERA);
         cost += plan.moves().isEmpty() ? 0 : rules.builderCost(ChangeType.MOVES);
-        return cost;
+        return cost + extras.cost();
     }
 
     @Override
@@ -199,6 +207,7 @@ public final class BuilderScreen extends ToolkitScreen {
             case ABILITY -> initAbilities();
             case TERA -> initTera();
             case RULES -> initPager(10, 34);
+            case EXTRA -> extras.init(left, top, this::addRenderableWidget, this::rebuildWidgets);
         }
         apply = addRenderableWidget(new ToolkitButton(left + PANEL_WIDTH - 68, top + PANEL_HEIGHT - 24, 62, 18,
                 Component.translatable("screen.competitivetoolkit.apply"), false,
@@ -249,6 +258,8 @@ public final class BuilderScreen extends ToolkitScreen {
             addRenderableWidget(new ToolkitButton(left + 230, y, 16, 16, Component.literal("+"), false,
                     button -> changeStat(stat, step()))).active = editable();
         }
+        addRenderableWidget(new ToolkitButton(left + 190, top + 40, 56, 14,
+                Component.translatable("screen.competitivetoolkit.stats"), false, button -> openPreview()));
         if (tab == Tab.EVS) {
             for (int index = 0; index < PRESETS.size(); index++) {
                 Preset preset = PRESETS.get(index);
@@ -259,6 +270,16 @@ public final class BuilderScreen extends ToolkitScreen {
             presetButton(1, "preset_zero_attack", () -> setStat(1, 0));
             presetButton(2, "preset_zero_speed", () -> setStat(5, 0));
         }
+    }
+
+    private void openPreview() {
+        minecraft.setScreen(new StatPreviewScreen(party, entry, this, details.baseStats(), details.singleHp(),
+                new StatPreviewScreen.Spread(entry.ivs(), entry.evs(), nature(entry.natureId())),
+                new StatPreviewScreen.Spread(List.copyOf(ivs), List.copyOf(evs), nature(chosenNature()))));
+    }
+
+    private Choice nature(String id) {
+        return data.natures().stream().filter(value -> value.id().equals(id)).findFirst().orElse(null);
     }
 
     private void presetButton(int index, String key, Runnable action) {
@@ -314,12 +335,47 @@ public final class BuilderScreen extends ToolkitScreen {
             rebuildWidgets();
         }));
         initPager(10, 114);
+        initViewOptions();
         if (pickingType) {
             initTypeGrid();
         } else {
             refreshMoves();
         }
         initSlots();
+    }
+
+    private void initViewOptions() {
+        ClientConfig settings = ClientConfigState.client();
+        addRenderableWidget(new ToolkitButton(left + 34, top + PANEL_HEIGHT - 24, 44, 18, Component.translatable(
+                "screen.competitivetoolkit.sort_" + settings.moveSort().name().toLowerCase(Locale.ROOT)), false,
+                button -> changeView(settings::cycleMoveSort)));
+        addRenderableWidget(new ToolkitButton(left + 79, top + PANEL_HEIGHT - 24, 16, 18, Component.literal("="),
+                settings.compactMoveList(), button -> changeView(settings::toggleCompactMoveList)));
+        ToolkitButton favorite = new ToolkitButton(left + 96, top + PANEL_HEIGHT - 24, 16, 18,
+                Component.literal("*"), focused != null && settings.isFavorite(focused.id()),
+                button -> changeView(() -> settings.toggleFavorite(focused.id())));
+        favorite.active = focused != null;
+        addRenderableWidget(favorite);
+    }
+
+    private void changeView(Runnable change) {
+        change.run();
+        ClientConfigState.save();
+        page = 0;
+        rebuildWidgets();
+    }
+
+    private static Comparator<MoveOption> order() {
+        ClientConfig settings = ClientConfigState.client();
+        Comparator<MoveOption> byName = Comparator.comparing(move -> move.name().getString());
+        Comparator<MoveOption> chosen = switch (settings.moveSort()) {
+            case NAME -> byName;
+            case POWER -> Comparator.comparingDouble(MoveOption::power).reversed().thenComparing(byName);
+            case ACCURACY -> Comparator.comparingDouble(MoveOption::accuracy).reversed().thenComparing(byName);
+            case TYPE -> Comparator.comparing(MoveOption::typeId).thenComparing(byName);
+        };
+        return Comparator.<MoveOption, Boolean>comparing(move -> !settings.isFavorite(move.id()))
+                .thenComparing(chosen);
     }
 
     private void initTypeGrid() {
@@ -389,12 +445,16 @@ public final class BuilderScreen extends ToolkitScreen {
                 .filter(move -> typeFilter.isEmpty() || move.typeId().equals(typeFilter))
                 .filter(move -> category == 0 || move.categoryId().equals(CATEGORIES.get(category)))
                 .filter(move -> move.name().getString().toLowerCase(Locale.ROOT).contains(needle))
+                .sorted(order())
                 .toList();
-        turnPages(matches.size(), MOVE_ROWS);
-        for (int index = page * MOVE_ROWS; index < Math.min(matches.size(), (page + 1) * MOVE_ROWS); index++) {
+        boolean compact = ClientConfigState.client().compactMoveList();
+        int perPage = compact ? COMPACT_MOVE_ROWS : MOVE_ROWS;
+        int step = compact ? 13 : 18;
+        turnPages(matches.size(), perPage);
+        for (int index = page * perPage; index < Math.min(matches.size(), (page + 1) * perPage); index++) {
             MoveOption move = matches.get(index);
-            rows.add(addRenderableWidget(new MoveButton(left + 10, top + 91 + (index - page * MOVE_ROWS) * 18,
-                    126, 16, move, move.equals(focused), button -> {
+            rows.add(addRenderableWidget(new MoveButton(left + 10, top + 91 + (index - page * perPage) * step,
+                    126, step - 1, move, move.equals(focused), button -> {
                 focused = move;
                 rebuildWidgets();
             })));
@@ -544,6 +604,7 @@ public final class BuilderScreen extends ToolkitScreen {
             case TERA -> label(graphics, Component.translatable("screen.competitivetoolkit.current_tera",
                     Types.name(Types.path(entry.teraId()))), 6, 42, 288, 14, 0x9A9AAA);
             case RULES -> renderRules(graphics);
+            case EXTRA -> extras.render(graphics, font, left, top);
         }
         int cost = cost(plan);
         if (cost > 0) {
@@ -641,7 +702,7 @@ public final class BuilderScreen extends ToolkitScreen {
                 ? Component.translatable("screen.competitivetoolkit.perfect_count",
                         ivs.stream().filter(value -> value == PERFECT_IV).count())
                 : Component.translatable("screen.competitivetoolkit.ev_remaining", rules.evTotalLimit() - total(evs));
-        label(graphics, summary, 6, 40, 240, 14, legal ? 0x80FF90 : 0xFF6060);
+        label(graphics, summary, 6, 40, 180, 14, legal ? 0x80FF90 : 0xFF6060);
         label(graphics, Component.translatable("screen.competitivetoolkit.stat"), 250, 40, 44, 14, 0x9A9AAA);
         label(graphics, Component.translatable(editable()
                         ? "screen.competitivetoolkit.stat_hint"

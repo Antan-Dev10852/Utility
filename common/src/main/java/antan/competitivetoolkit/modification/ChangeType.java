@@ -8,7 +8,12 @@ public enum ChangeType {
     MOVES,
     NATURE,
     ABILITY,
-    TERA;
+    TERA,
+    LEVEL,
+    DYNAMAX,
+    FRIENDSHIP,
+    GENDER,
+    BALL;
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);

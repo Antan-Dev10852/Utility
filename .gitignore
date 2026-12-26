@@ -1,5 +1,13 @@
-.gradle/
-build/
-run/
-libs/
-*.log
+# Project exclude paths
+/.gradle/
+/build/
+/build/classes/java/main/
+/libs/
+/run/
+/neoforge/build/
+/common/build/
+fabric/build/
+fabric/.gradle/
+neoforge/.gradle/
+common/.gradle/
+

@@ -7,6 +7,7 @@ import java.util.Optional;
 
 public enum ChangeKind {
     HYPER_TRAINING,
+    ZERO_TRAINING,
     EV_RESET,
     NATURE,
     ABILITY,
@@ -16,6 +17,7 @@ public enum ChangeKind {
 
     public static Optional<ChangeKind> of(ToolkitItemId item) {
         return switch (item) {
+            case SILVER_BOTTLE_CAP -> Optional.of(ZERO_TRAINING);
             case RESET_BAG -> Optional.of(EV_RESET);
             case NATURE_SELECTOR, MASTER_NATURE_SELECTOR -> Optional.of(NATURE);
             case ABILITY_SELECTOR, MASTER_ABILITY_SELECTOR -> Optional.of(ABILITY);

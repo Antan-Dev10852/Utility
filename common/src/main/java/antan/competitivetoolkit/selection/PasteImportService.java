@@ -111,6 +111,9 @@ public final class PasteImportService {
     }
 
     private static void describe(List<Component> lines, BuildPlan plan) {
+        if (plan.level() > 0) {
+            lines.add(Component.translatable(PREFIX + "level", plan.level()));
+        }
         if (!plan.ivs().isEmpty()) {
             lines.add(Component.translatable(PREFIX + "ivs", join(plan.ivs())));
         }

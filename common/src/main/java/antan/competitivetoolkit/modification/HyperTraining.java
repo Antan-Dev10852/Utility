@@ -24,6 +24,12 @@ public record HyperTraining(ToolkitItemId cap, List<Stats> stats, int target) im
         };
     }
 
+    public static Optional<HyperTraining> zero(int stat) {
+        return stat < 0 || stat >= Stats6.COUNT
+                ? Optional.empty()
+                : Optional.of(new HyperTraining(ToolkitItemId.SILVER_BOTTLE_CAP, List.of(Stats6.ALL.get(stat)), 0));
+    }
+
     private static Optional<HyperTraining> perfect(ToolkitItemId item, List<Stats> stats) {
         return Optional.of(new HyperTraining(item, stats, Stats6.PERFECT_IV));
     }

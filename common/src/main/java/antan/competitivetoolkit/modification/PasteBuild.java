@@ -45,7 +45,7 @@ public record PasteBuild(BuildPlan plan, List<Component> skipped) {
                 skipped.add(Component.literal(set.tera()));
             }
         }
-        BuildPlan wanted = new BuildPlan(set.ivs(), set.evs(), nature, ability, tera, moves(set, pokemon));
+        BuildPlan wanted = new BuildPlan(set.ivs(), set.evs(), nature, ability, tera, moves(set, pokemon), set.level(), Extras.none());
         List<PokemonModification> accepted = new ArrayList<>();
         for (PokemonModification part : new BuildModification(wanted).parts()) {
             ModificationResult result = BuildModification.validatePart(part, pokemon, item, config);
@@ -69,7 +69,9 @@ public record PasteBuild(BuildPlan plan, List<Component> skipped) {
                 contains(accepted, ChangeType.TERA) ? plan.tera() : "",
                 plan.moves().stream()
                         .filter(move -> accepted.contains(new MoveReplacement(move.slot(), move.move())))
-                        .toList());
+                        .toList(),
+                contains(accepted, ChangeType.LEVEL) ? plan.level() : 0,
+                Extras.none());
     }
 
     private static boolean contains(List<PokemonModification> parts, ChangeType type) {

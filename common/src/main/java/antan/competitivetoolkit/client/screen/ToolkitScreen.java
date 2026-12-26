@@ -3,6 +3,7 @@ package antan.competitivetoolkit.client.screen;
 import antan.competitivetoolkit.CompetitiveToolkit;
 import antan.competitivetoolkit.client.ClientConfigState;
 import antan.competitivetoolkit.network.BuilderRequestPayload;
+import antan.competitivetoolkit.network.BuildsRequestPayload;
 import antan.competitivetoolkit.network.ExportRequestPayload;
 import antan.competitivetoolkit.network.MoveListRequestPayload;
 import antan.competitivetoolkit.network.OpenSelectionPayload;
@@ -61,6 +62,13 @@ public abstract class ToolkitScreen extends Screen {
         if (data.item().isBuilder()) {
             buttonX = headerButton(buttonX, 42, "import", !(this instanceof ImportScreen),
                     () -> minecraft.setScreen(new ImportScreen(party)));
+            if (entry != null) {
+                buttonX = headerButton(buttonX, 36, "builds", !(this instanceof BuildsScreen), () -> {
+                    BuildsScreen screen = new BuildsScreen(party, entry);
+                    minecraft.setScreen(screen);
+                    screen.request(BuildsRequestPayload.Action.LIST, "");
+                });
+            }
         }
         titleWidth = buttonX - left - 12;
         List<PokemonEntry> pokemon = party.pokemon();

@@ -26,6 +26,7 @@ public final class ToolkitItems {
         register(ToolkitItemId.GOLDEN_BOTTLE_CAP, 16, Rarity.EPIC);
         register(ToolkitItemId.ATTACK_ZERO_CAP, 64, Rarity.UNCOMMON);
         register(ToolkitItemId.SPEED_ZERO_CAP, 64, Rarity.UNCOMMON);
+        register(ToolkitItemId.SILVER_BOTTLE_CAP, 64, Rarity.RARE);
         register(ToolkitItemId.RESET_BAG, 16, Rarity.UNCOMMON);
         register(ToolkitItemId.TERA_SELECTOR, 16, Rarity.RARE);
         register(ToolkitItemId.NATURE_SELECTOR, 16, Rarity.UNCOMMON);

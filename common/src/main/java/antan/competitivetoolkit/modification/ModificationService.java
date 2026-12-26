@@ -1,8 +1,12 @@
 package antan.competitivetoolkit.modification;
 
+import antan.competitivetoolkit.CompetitiveToolkit;
 import antan.competitivetoolkit.config.ServerConfig;
 import antan.competitivetoolkit.config.ServerConfigManager;
 import antan.competitivetoolkit.content.ToolkitItemId;
+import antan.competitivetoolkit.history.ChangeHistory;
+import antan.competitivetoolkit.history.PokemonSnapshot;
+import antan.competitivetoolkit.permission.Permissions;
 import antan.competitivetoolkit.item.ToolkitItem;
 import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.pokemon.Pokemon;
@@ -68,7 +72,8 @@ public final class ModificationService {
         if (!config.isEnabled(item)) {
             return ModificationResult.ITEM_DISABLED;
         }
-        if (!actor.getUUID().equals(owner.getUUID()) && !actor.hasPermissions(config.ownershipBypassPermissionLevel())) {
+        if (!actor.getUUID().equals(owner.getUUID()) && !Permissions.has(actor, "admin.others",
+                actor.hasPermissions(config.ownershipBypassPermissionLevel()))) {
             return ModificationResult.NOT_OWNER;
         }
         if (isBattling(actor) || isBattling(owner)) {
@@ -93,14 +98,25 @@ public final class ModificationService {
         if (!result.isSuccess()) {
             return result;
         }
+        if (!Permissions.has(actor, "use." + item.path(), true)
+                || !modification.changedTypes(pokemon, item, config).stream()
+                .allMatch(type -> Permissions.has(actor, "modify." + type.id(), true))) {
+            return ModificationResult.NO_PERMISSION;
+        }
         int levels = actor.getAbilities().instabuild ? 0 : cost(pokemon, item, modification, config);
         if (actor.experienceLevel < levels) {
             return ModificationResult.NOT_ENOUGH_XP;
         }
+        PokemonSnapshot before = PokemonSnapshot.of(pokemon);
         modification.apply(pokemon, config);
         if (config.untradeableAfterModification()) {
             pokemon.setTradeable(false);
         }
+        String species = pokemon.getSpecies().getName();
+        ChangeHistory.get(owner.server).record(owner.getUUID(), pokemonId, species,
+                actor.getGameProfile().getName(), before, PokemonSnapshot.of(pokemon), config.historySize());
+        CompetitiveToolkit.LOGGER.info("{} modified {} owned by {} using {}", actor.getGameProfile().getName(),
+                species, owner.getGameProfile().getName(), item.path());
         if (levels > 0) {
             actor.giveExperienceLevels(-levels);
         }
